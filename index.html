@@ -632,12 +632,17 @@
                 playSongFromVerse();
             }
         });
-        ['pointerdown', 'touchstart', 'keydown'].forEach(evt => {
-            document.addEventListener(evt, function startMusicOnce() {
+        // Card-er jekono jaygay touch/click korlei gaan bajbe
+        // (sudhu gaan bondho korar button-ta bad, jate bondho kora jay)
+        ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(evt => {
+            document.addEventListener(evt, function startMusicOnTouch(e) {
+                if (e.target && e.target.id === 'musicBtn') return;
+                overlayDismissed = true;
+                document.getElementById('openOverlay').classList.remove('show');
                 if (bgMusic.paused) {
                     playSongFromVerse();
                 }
-            }, { once: true });
+            }, { passive: true });
         });
     </script>
 </body>
