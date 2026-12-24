@@ -283,6 +283,56 @@
             color: rgba(255, 255, 255, 0.75);
         }
 
+        /* Opening tap screen: browser sound autoplay block korle eita dekhabe,
+           ek tap-ei card khulbe ar gaan shuru hobe */
+        .open-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            padding: 24px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(26, 11, 46, 0.92) 0%, rgba(59, 24, 95, 0.92) 50%, rgba(161, 37, 104, 0.92) 100%);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            cursor: pointer;
+        }
+        .open-overlay.show {
+            display: flex;
+        }
+        .open-overlay .gift {
+            font-size: 4rem;
+            animation: floatPhoto 2s ease-in-out infinite;
+        }
+        .open-overlay h2 {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.9rem;
+            color: #ffdde1;
+            line-height: 1.35;
+        }
+        .open-overlay p {
+            color: #f8bbd0;
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+        .open-overlay .open-btn {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: #fff;
+            border: none;
+            padding: 14px 34px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 65, 108, 0.55);
+            font-family: 'Hind Siliguri', sans-serif;
+            animation: pulseText 1.5s infinite;
+        }
+
         /* Mobile: desktop-e ja ja dekhay, phone-eo tai dekhabe */
         @media (max-width: 480px) {
             body {
@@ -334,8 +384,15 @@
 
     <canvas id="confetti"></canvas>
 
+    <div class="open-overlay" id="openOverlay">
+        <div class="gift">🎁</div>
+        <h2>Borsha, tomar jonno surprise!</h2>
+        <p>শুভ জন্মদিন দোস্ত 💖</p>
+        <button class="open-btn" type="button">Tap kore khulo 🎉</button>
+    </div>
+
     <!-- রিপোজিটরিতে থাকা অডিও ফাইলের হুবহু নাম -->
-    <audio id="bgMusic" preload="auto">
+    <audio id="bgMusic" preload="auto" autoplay playsinline>
         <source src="song.mp3" type="audio/mpeg">
     </audio>
 
@@ -389,12 +446,17 @@
                 bgMusic.currentTime = START_TIME;
                 songStarted = true;
             }
-            bgMusic.play().then(() => {
+            return bgMusic.play().then(() => {
                 musicBtn.style.display = 'inline-block';
                 musicBtn.innerText = '🔊 গান বন্ধ করো';
+                document.getElementById('openOverlay').classList.remove('show');
             }).catch(() => {
                 musicBtn.style.display = 'inline-block';
                 musicBtn.innerText = '🔇 গান চালু করো';
+                // Browser sound autoplay block koreche: ek tap-er opening screen dekhaw
+                if (!overlayDismissed) {
+                    document.getElementById('openOverlay').classList.add('show');
+                }
             });
         }
 
@@ -554,10 +616,21 @@
 
         updateConfetti();
 
-        // Gaan: browser sound-soho autoplay block kore, tai prothom tap/click-ei shuru hobe.
-        // Page khullei chesta korbe; na parle music button dekhabe.
+        // Gaan: page khullei autoplay chesta korbe. Mobile browser sound-soho
+        // autoplay block korle opening screen asbe, ek tap-ei gaan shuru hobe.
+        let overlayDismissed = false;
+        document.getElementById('openOverlay').addEventListener('click', () => {
+            overlayDismissed = true;
+            document.getElementById('openOverlay').classList.remove('show');
+            playSongFromVerse();
+        });
         window.addEventListener('load', () => {
             playSongFromVerse();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && bgMusic.paused && !overlayDismissed) {
+                playSongFromVerse();
+            }
         });
         ['pointerdown', 'touchstart', 'keydown'].forEach(evt => {
             document.addEventListener(evt, function startMusicOnce() {
